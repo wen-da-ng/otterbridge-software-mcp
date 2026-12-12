@@ -1,0 +1,166 @@
+<div align="center">
+
+<img src="static/otter.png" alt="The OtterBridge otter in glasses, on a laptop, pointing at the app windows around it" width="420"/>
+
+# Software - OtterBridge
+
+**Let your AI assistant read and operate the Windows software you already have installed, in the background,
+without taking over your mouse or keyboard.**
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0b7285)](#install--claude-desktop)
+[![Protocol](https://img.shields.io/badge/protocol-MCP-8A2BE2)](https://modelcontextprotocol.io)
+[![Claude Desktop](https://img.shields.io/badge/Claude%20Desktop-.mcpb%20bundle-D97757)](#install--claude-desktop)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-2ea44f)](#install--claude-code-plugin)
+
+[Install](#install--claude-desktop) ·
+[How it works](#how-it-works) ·
+[What it can do](#what-your-ai-can-do) ·
+[Safety](#safety) ·
+[What stays on this PC](#what-runs-and-what-stays-on-this-pc) ·
+[Settings](#settings)
+
+Version 0.3.0 · pre-release
+
+</div>
+
+The ERP client. The MES terminal. The quality database nobody dares to replace. Most of the software a business runs
+on has no API, so people carry data between programs by hand. This MCP server lets Claude use those programs the
+way a person does, through their own screens, in a window behind yours, while you keep working.
+
+## How it works
+
+You point Claude at a window of an app you use, or let it start the app. It reads the app through Windows UI
+Automation, the description of every button, field and table that screen readers use, and acts on it with window
+messages sent straight to the app's own controls. No integration project, and nothing is installed in the app.
+
+```mermaid
+flowchart LR
+    A["Claude Desktop<br/>(or Claude Code)"] -- "MCP" --> B["otterbridge-software-mcp.exe<br/>(on your PC: your rules,<br/>the approval prompt, the log)"]
+    B -- "UI Automation,<br/>window messages" --> C["The app's window<br/>(behind your own)"]
+```
+
+**In the background.** Your mouse does not move, your keyboard is not used and the app is not brought to the
+front: you keep working in other windows while Claude works in this one. If the app pulls a form or dialog to the
+front, your window gets the foreground back within a moment.
+
+## Install — Claude Desktop
+
+You need **Windows 10 or 11 (x64)** and **Claude Desktop**. Nothing else: no Python, no runtime, no internet access.
+
+1. Download **[`otterbridge-software-mcp.mcpb`](https://github.com/wen-da-ng/otterbridge-software-mcp/releases/latest/download/otterbridge-software-mcp.mcpb)**
+   from the [latest release](https://github.com/wen-da-ng/otterbridge-software-mcp/releases/latest).
+2. Claude Desktop: **Settings → Extensions → Advanced settings → Install Extension…**, pick the file, confirm. It
+   appears as **Software - OtterBridge**.
+3. Optional settings during install: an app to start, app rules, approval mode (see [Settings](#settings)).
+
+Double-clicking the file also works when Claude Desktop has claimed the `.mcpb` file type, which does not always
+happen on Windows: if nothing happens, use the menu.
+
+The server is one self-contained program (`server/otterbridge-software-mcp/otterbridge-software-mcp.exe`). It is
+not code-signed yet, so some antivirus products may look at it more closely the first time it runs.
+
+## Install — Claude Code plugin
+
+In Claude Code:
+
+```
+/plugin marketplace add wen-da-ng/otterbridge-software-mcp
+/plugin install otterbridge-software-mcp@otterbridge-software
+```
+
+The plugin runs the same compiled server from this repo; settings come from environment variables
+(`OTTERBRIDGE_SOFTWARE_*`, see [Settings](#settings)).
+
+## What your AI can do
+
+<p align="center"><img src="static/otter-poses.png" alt="The otter typing, carrying a card, investigating, timing, saying stop, cheering, in a hard hat, and thinking" width="760"/></p>
+
+| | |
+|---|---|
+| **Choose a window** | `list_windows`, `pick_window` (you click the window), `launch_app`, `app_windows`, `attach_window` |
+| **Read** | `snapshot`, `find`, `read_elements`, `read_text`, `read_form`, `read_table` (whole grids, as tables), `inspect`, `screenshot` (even of a covered window) |
+| **Act** | `click`, `set_value`, `fill_form`, `select_option`, `check`, `invoke_menu`, `handle_dialog`, `send_keys` (shortcuts too), `scroll`, `hover`, `drag`, `choose_file` (Open / Save As), `wait_for`, `wait_for_file` |
+| **In one call** | `run_script` (known steps, with placeholders), `run_code` (a short program over many records, in a sandbox), `record_flow` + `run_flow` (you do a task once; Claude replays it with new values) |
+| **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
+| **Apps built on web technology** | `web_read`, `web_click`, `web_fill`, `web_network`, `web_console` … for Electron / WebView2 apps started with DevTools |
+
+Every element can be named by a durable target (`#txtOrderNo`, `Button:"Search"`), so steps saved today still work
+tomorrow, and every action says what changed (a dialog that opened and what it says, text that appeared).
+
+A few things people use it for: the status of forty orders as one table instead of an hour of lookups; the shift
+handover drafted from three screens; a weekly export recorded once and replayed with new dates; a slow program
+timed and its health packed into one folder for the vendor.
+
+## Safety
+
+It acts with your rights in your apps, so it is powerful enough to need rules. These are on by default:
+
+- **Claude acts only in apps you hand over**: one you clicked when it asked (`pick_window`) or one it started for
+  you. Any window can be read; nothing else is changed.
+- **Approval for risky actions.** Before a click or key that would save, delete, post, submit, approve, print or
+  run something, or OK on "Delete this record?", a Windows prompt on your screen asks you (default No). It is
+  outside the chat, so Claude cannot answer it for itself. Decline, and Claude stops. `launch_app` asks before
+  starting any program but the one you set up (showing the whole command line; Full Auto does not ask), and never
+  starts a shell, script host or script.
+- **Your rules.** App rules (`block` / `read` / `ask` per program), tools to leave out, and an optional policy file
+  are yours to set; no tool can change them.
+- **Real mouse and keyboard are off**; only you can switch them on. It never types a password.
+
+The risky-action check works from the names of buttons, so it cannot know every app's own words for "commit": add
+them in the policy file, or set the app to `ask`. Whatever Claude reads on screen becomes part of your Claude
+conversation, like text you paste in. Read [docs/SAFE_USE_GUIDE.md](docs/SAFE_USE_GUIDE.md) before pointing it at a
+live business app.
+
+## What runs and what stays on this PC
+
+- Nothing is sent anywhere by the server. It makes no network connection of its own (the `web_` tools talk only to
+  an app's DevTools port on 127.0.0.1).
+- From the first call it receives the timing of your mouse-button and key presses (Raw Input) and Windows'
+  foreground changes, only to tell a window you brought forward from one a program pulled forward. Nothing of it
+  is stored, except while you record a task with `record_flow`, when your clicks and keys in that app become its
+  steps.
+- From the first app it attaches to, it listens for debug output and keeps only the lines of apps it drives.
+- `%LOCALAPPDATA%\OtterBridge\software-mcp`: an audit log of actions (never what was typed), that debug log, and
+  notes the running servers share about which apps they drive. `%APPDATA%\OtterBridge\software-mcp\flows`: recorded
+  flows, with the values you typed as defaults (never passwords).
+- Apps it starts keep running after the session. The admin helper, only after your UAC prompt, runs Windows'
+  `logman` (tracing) and `netsh` (a firewall rule) and removes what it made when the session ends.
+
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| App to launch, Launch arguments | none | What `launch_app` starts when given no path (it starts without asking). |
+| Act only in apps I hand over | on | Off: Claude may act in any window it attaches to. |
+| App rules | none | Per program: `block`, `read` or `ask` (every action needs your OK). E.g. `excel.exe=read; *=ask`. |
+| Tools to leave out | none | Tool names Claude is not offered at all. |
+| Approval for risky actions | ask | `ask`, `auto` (Full Auto, no prompts) or `deny` (read-only). |
+| Give focus back to me | on | Hand the foreground back when the app pulls a window to the front. |
+| Allow real mouse and keyboard | off | On: Claude may use your real mouse and keyboard when nothing else works. |
+| Allow running JavaScript in apps | off | For Electron / WebView2 apps' pages; every run still asks you. |
+
+A policy file (`%LOCALAPPDATA%\OtterBridge\software-mcp\policy.json`) adds named apps to start, extra words that need
+approval, and elements never to click.
+
+## What's in this repo
+
+```
+manifest.json, icon.png        the extension manifest and its icon
+server/otterbridge-software-mcp/   the compiled server: one exe and the libraries it was built with
+static/                        the icon and the otter
+docs/SAFE_USE_GUIDE.md         how to start with a live app
+.claude-plugin/, .mcp.json     the Claude Code plugin
+LICENSE, NOTICE                The OtterBridge licence (free to use), and the third-party packages compiled in
+```
+
+The `.mcpb` for Claude Desktop is on the [Releases](https://github.com/wen-da-ng/otterbridge-software-mcp/releases)
+page. Built artifacts only; issues and questions are welcome
+[here](https://github.com/wen-da-ng/otterbridge-software-mcp/issues).
+
+---
+
+<div align="center">
+
+_Part of [OtterBridge](https://otterbridge.studio): bridges from Claude to the tools you already use._
+
+</div>

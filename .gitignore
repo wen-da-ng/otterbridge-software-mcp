@@ -1,0 +1,7 @@
+# The .mcpb is a download on the Releases page, not part of the repo: each release would add ~30 MB of history.
+*.mcpb
+
+# Anything a local run leaves next to the server
+__pycache__/
+*.log
+.env

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "software": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/server/otterbridge-software-mcp/otterbridge-software-mcp.exe"
+    }
+  }
+}

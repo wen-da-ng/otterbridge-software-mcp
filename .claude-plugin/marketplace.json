@@ -1,0 +1,28 @@
+{
+  "name": "otterbridge-software",
+  "owner": {
+    "name": "wen-da-ng"
+  },
+  "plugins": [
+    {
+      "name": "otterbridge-software-mcp",
+      "displayName": "Software - OtterBridge",
+      "source": "./",
+      "description": "Let your AI assistant read and operate the Windows desktop software you already have installed, in the background, without taking over your mouse or keyboard. No Python required.",
+      "keywords": [
+        "windows",
+        "desktop",
+        "native apps",
+        "ui automation",
+        "rpa",
+        "accessibility",
+        "debugging",
+        "devtools",
+        "mcp",
+        "claude",
+        "otterbridge"
+      ]
+    }
+  ],
+  "description": "Software - OtterBridge, from the OtterBridge family of MCP plugins by wen-da-ng."
+}

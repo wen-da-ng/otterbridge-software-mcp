@@ -1,0 +1,9 @@
+# Docs and settings are text, kept LF.
+* text=auto eol=lf
+# The compiled server is shipped byte for byte as it was built: no line-ending conversion anywhere in it.
+server/** -text
+*.exe binary
+*.dll binary
+*.pyd binary
+*.png binary
+*.mcpb binary

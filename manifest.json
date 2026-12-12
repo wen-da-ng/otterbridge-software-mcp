@@ -1,0 +1,346 @@
+{
+  "manifest_version": "0.4",
+  "name": "otterbridge-software-mcp",
+  "display_name": "Software - OtterBridge",
+  "version": "0.3.0",
+  "description": "Let your AI assistant read and operate the Windows desktop software you already have installed, in the background, without taking over your mouse or keyboard. No Python required.",
+  "long_description": "Attaches Claude to one window of a running Windows desktop app and drives it through Windows UI Automation, the accessibility tree that screen readers use. It works with any installed app (WinForms, WPF, Win32, WinUI and more), and is meant above all for software that has no API.\n\n**Works in the background:** clicks and typing go to the app's own controls as window messages. Your mouse doesn't move, your keyboard isn't used, and the app isn't brought to the front, so you can keep working while Claude works. If the app pulls a new form or dialog to the front, focus is handed back to you. Using your real mouse and keyboard is switched off, and only you can switch it on in the settings.\n\n**Tools:** pick a window (or let the user click it), read it as a list of elements, find elements, name them by a durable target such as #saveButton or Button:\"Search\", click, fill in fields and whole forms, choose from lists and menus, answer message boxes, send keys and shortcuts, scroll, read grids into tables, and take screenshots even while the window is behind others.\n\n**Follows the app's windows:** when the app opens another window (a form, a dialog, a window of a helper program) or closes one, Claude is told in its next result and can switch to it and back.\n\n**Files:** fills Open and Save As dialogs, waits for exports and downloads, reads what the app copied, and saves pictures of the window as PNG or PDF.\n\n**Says what happened:** every action reports what changed (a message box and what it says, text that appeared or went away), and a frozen app is reported within seconds instead of blocking.\n\n**DevTools for desktop apps:** what the app is built with, its CPU / memory / handle health, the servers it connects to, its debug output, crash records and log files, what an action cost and whether something leaks, its start-up time, an accessibility audit, and a bundle for a bug report. No admin rights needed.\n\n**With admin rights** (a Windows prompt you approve once per session): a recording of what the app does, traced by Windows (web requests, name lookups, traffic, files, registry writes), and taking the app offline.\n\n**Apps built on web technology** (Electron, WebView2, CEF): started with DevTools, their pages can be read, clicked and filled, and every request with its body and every console message seen, as in a browser.\n\n**Programs, scripts and recorded tasks:** known steps replay in one call (run_script); a short JavaScript program loops over many records in one call (run_code: it runs in a QuickJS sandbox that has no file, network or process access, only the same actions and reads as the tools); and you can do a task once while a red REC banner shows, to have it replayed later with other values (record_flow, run_flow).\n\n**You decide where it acts:** Claude reads any window but clicks and types only in apps you handed over (you click the window when asked, or it starts the app for you). App rules (block / read-only / ask before every action), tools you leave out, and a policy file are yours to set; no tool can change them.\n\n**Self-contained:** a Windows executable with everything built in. No Python or other runtime needed.\n\n**What runs and what is kept on this PC:** launch_app asks you before it starts a program, showing its whole command line (unless approval is Full Auto; the app you set up yourself starts without asking, even in read-only mode), and never starts shells, script hosts or scripts (cmd, PowerShell, wscript, .bat ...) unless you set them up yourself; started apps keep running after the session. run_code runs JavaScript that Claude writes; every action in it still goes through your app rules, the hand-over check and the approval prompt, and you can switch it off with Tools to leave out: run_code. From the first call, the server receives the timing of your mouse-button and key presses (Raw Input) and Windows' foreground changes, only to tell windows you brought forward from windows a program pulled forward; nothing of it is stored, except while you record a task, when your clicks and keys in that app become its steps. From the first app it attaches to, it listens for debug output and keeps only the lines of apps it drives. Files under %LOCALAPPDATA%\\OtterBridge\\software-mcp: an audit log of actions (never what was typed), that debug log, and notes the running servers share about which apps they drive; recorded flows go in %APPDATA%\\OtterBridge\\software-mcp\\flows, with the values you typed as defaults (never passwords). web_network shows a Chromium app's requests with their bodies (credentials in headers hidden). The admin helper, only after your UAC prompt, runs Windows' logman (tracing) and netsh (a firewall rule) and removes what it made. Nothing is sent anywhere.\n\n**Approval for risky actions:** before Claude saves, deletes, posts, submits, approves, prints or runs something, or answers OK to a box like \"Delete this record?\", a Windows prompt on your screen asks you (default No). If you decline, Claude stops. Setting: ask / auto (Full Auto) / deny (read-only).\n\n**Safety:** Claude acts with your rights in the app. Keep Claude Desktop asking before each action, and don't let it save, post or delete anything you didn't ask for.",
+  "author": {
+    "name": "wen-da-ng"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wen-da-ng/otterbridge-software-mcp"
+  },
+  "homepage": "https://otterbridge.studio",
+  "documentation": "https://github.com/wen-da-ng/otterbridge-software-mcp#readme",
+  "support": "https://github.com/wen-da-ng/otterbridge-software-mcp/issues",
+  "license": "LicenseRef-OtterBridge-EULA",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/otterbridge-software-mcp/otterbridge-software-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/otterbridge-software-mcp/otterbridge-software-mcp.exe",
+      "args": [],
+      "env": {
+        "OTTERBRIDGE_SOFTWARE_APP": "${user_config.app_path}",
+        "OTTERBRIDGE_SOFTWARE_ARGS": "${user_config.app_args}",
+        "OTTERBRIDGE_SOFTWARE_KEEP_FOCUS": "${user_config.keep_focus}",
+        "OTTERBRIDGE_SOFTWARE_APPROVAL": "${user_config.approval}",
+        "OTTERBRIDGE_SOFTWARE_REAL_INPUT": "${user_config.real_input}",
+        "OTTERBRIDGE_SOFTWARE_ALLOW_JS": "${user_config.allow_js}",
+        "OTTERBRIDGE_SOFTWARE_APP_RULES": "${user_config.app_rules}",
+        "OTTERBRIDGE_SOFTWARE_CONSENT": "${user_config.handed_only}",
+        "OTTERBRIDGE_SOFTWARE_EXCLUDE_TOOLS": "${user_config.exclude_tools}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_windows",
+      "description": "List visible top-level windows (handle, process, title)."
+    },
+    {
+      "name": "attach_window",
+      "description": "Attach to a window by handle, title or process name, optionally waiting for it to appear."
+    },
+    {
+      "name": "app_windows",
+      "description": "The windows the attached app has open, and which one is attached."
+    },
+    {
+      "name": "pick_window",
+      "description": "Attach to the window the user clicks next."
+    },
+    {
+      "name": "launch_app",
+      "description": "Start an installed app (by path, or the one set in the settings) and attach to its first window; optionally with DevTools for apps built on Chromium."
+    },
+    {
+      "name": "snapshot",
+      "description": "Outline of the attached window's UI elements with ids, names, automation ids and values."
+    },
+    {
+      "name": "find",
+      "description": "Search the window for elements by name, automation id or value."
+    },
+    {
+      "name": "read_elements",
+      "description": "Flat list of what can be clicked or filled, with each element's position and target."
+    },
+    {
+      "name": "click",
+      "description": "Click an element (by id or by target) in the background, without moving the user's mouse."
+    },
+    {
+      "name": "click_xy",
+      "description": "Click at a pixel position in the window, for UI the snapshot does not expose."
+    },
+    {
+      "name": "set_value",
+      "description": "Type a value into a field (by id or by target) in the background, then Tab so the app validates it."
+    },
+    {
+      "name": "send_keys",
+      "description": "Send keys and shortcuts (Enter, Tab, F-keys, Ctrl+C ...) to the focused control, in the background."
+    },
+    {
+      "name": "invoke_menu",
+      "description": "Choose a menu item by its path (File > Save) without opening the menu."
+    },
+    {
+      "name": "handle_dialog",
+      "description": "Read the app's dialog or message box, or answer it by button."
+    },
+    {
+      "name": "select_option",
+      "description": "Choose an entry of a combo box or list by its text."
+    },
+    {
+      "name": "check",
+      "description": "Check or uncheck a check box, or select a radio button; does nothing if already so."
+    },
+    {
+      "name": "fill_form",
+      "description": "Fill several fields in one call; stops at the first that fails."
+    },
+    {
+      "name": "scroll",
+      "description": "Scroll a list, grid, panel or the window, in the background."
+    },
+    {
+      "name": "hover",
+      "description": "Hover over an element or point without moving the real pointer."
+    },
+    {
+      "name": "drag",
+      "description": "Press, glide and release between two points of the window, in the background."
+    },
+    {
+      "name": "close_window",
+      "description": "Ask a window of the app to close; a save prompt is reported, not answered."
+    },
+    {
+      "name": "set_window",
+      "description": "Resize, move, minimise, maximise or restore the window without bringing it to the front."
+    },
+    {
+      "name": "restart_app",
+      "description": "Close the app and start it again with the same command line."
+    },
+    {
+      "name": "read_table",
+      "description": "Read a grid, list or table (all its rows, also those scrolled out of view) as markdown or CSV."
+    },
+    {
+      "name": "read_form",
+      "description": "The fields on screen as Label: value lines, with their targets."
+    },
+    {
+      "name": "read_text",
+      "description": "Everything readable on screen, in reading order."
+    },
+    {
+      "name": "inspect",
+      "description": "Details of one element: class, rectangle, supported UI Automation patterns."
+    },
+    {
+      "name": "wait_for",
+      "description": "Wait for text, an element, a window, for one of them to go away, or for the app to stop changing."
+    },
+    {
+      "name": "screenshot",
+      "description": "Picture of the window, an element or a region, even behind other windows; optional numbered marks; can be saved as PNG or PDF."
+    },
+    {
+      "name": "choose_file",
+      "description": "Fill the app's Open or Save As dialog with a file path and confirm it, in the background."
+    },
+    {
+      "name": "wait_for_file",
+      "description": "Wait for an export, report or download to appear in a folder and finish being written."
+    },
+    {
+      "name": "read_clipboard",
+      "description": "Read the clipboard: free if the app put it there, otherwise with approval."
+    },
+    {
+      "name": "app_info",
+      "description": "What the app is: program, version, command line, and how it is built (WinForms, WPF, Qt, Electron ...)."
+    },
+    {
+      "name": "app_health",
+      "description": "CPU, memory, handles, threads, drawing objects, and whether the app's windows answer."
+    },
+    {
+      "name": "read_network",
+      "description": "The servers the app is connected to now and since it was attached (addresses and ports)."
+    },
+    {
+      "name": "read_app_output",
+      "description": "The app's debug output, crashes Windows recorded for it, and its log files."
+    },
+    {
+      "name": "perf_record",
+      "description": "Start, do something, stop: what it cost in time, CPU, memory, handles and drawing objects; hints at leaks."
+    },
+    {
+      "name": "perf_audit",
+      "description": "Restart the app and time its start to the first window and until it has settled."
+    },
+    {
+      "name": "throttle",
+      "description": "Cap the app's CPU, or take it off the network (admin), to see how it behaves; undone on reset and on exit."
+    },
+    {
+      "name": "record_activity",
+      "description": "Start, do something, stop: the app's web requests, name lookups, traffic, files and registry writes, traced by Windows (admin)."
+    },
+    {
+      "name": "run_code",
+      "description": "Run a short sandboxed JavaScript program against the app (loops, decisions, many records) in one call; only its rows and result come back."
+    },
+    {
+      "name": "record_flow",
+      "description": "Record a task the user does once in the app (with a REC banner), as steps that can be replayed with other values."
+    },
+    {
+      "name": "flows",
+      "description": "List, show, fix or delete the flows saved on this PC."
+    },
+    {
+      "name": "run_flow",
+      "description": "Replay a saved flow in one call with new values; stops at the first failed step and says where."
+    },
+    {
+      "name": "run_script",
+      "description": "Replay known steps (click, fill, select, menu, dialog, wait, read ...) in one call, with placeholders; stops at the first failed step and says where."
+    },
+    {
+      "name": "a11y_audit",
+      "description": "How well the window names its controls: what a screen reader gets, and how reliably it can be automated."
+    },
+    {
+      "name": "debug_bundle",
+      "description": "Write everything a bug report needs about the app into one folder on this PC."
+    },
+    {
+      "name": "web_pages",
+      "description": "The web pages of an app built on Chromium (Electron, WebView2, CEF) with DevTools open."
+    },
+    {
+      "name": "web_read",
+      "description": "The app's web page: its text and the elements you can use, with selectors."
+    },
+    {
+      "name": "web_click",
+      "description": "Click an element of the app's web page through DevTools, without the real mouse."
+    },
+    {
+      "name": "web_fill",
+      "description": "Type into a field, or choose in a drop-down, of the app's web page."
+    },
+    {
+      "name": "web_navigate",
+      "description": "Reload the app's web page, or open another address in it."
+    },
+    {
+      "name": "web_console",
+      "description": "The console of the app's web page: logs, errors, uncaught exceptions."
+    },
+    {
+      "name": "web_network",
+      "description": "The requests of the app's web page, and one in full with its request and response bodies."
+    },
+    {
+      "name": "web_evaluate",
+      "description": "Run JavaScript in the app's web page: off unless the user allows it, and asked every time."
+    }
+  ],
+  "tools_generated": false,
+  "user_config": {
+    "app_path": {
+      "type": "file",
+      "title": "App to launch",
+      "description": "Optional. The program launch_app starts when no path is given. Any running window can be attached without it.",
+      "default": "",
+      "required": false
+    },
+    "app_args": {
+      "type": "string",
+      "title": "Launch arguments",
+      "description": "Optional. Arguments for that program.",
+      "default": "",
+      "required": false
+    },
+    "keep_focus": {
+      "type": "boolean",
+      "title": "Give focus back to me",
+      "description": "When the app pulls a window to the front while Claude works, hand the focus back to the window you were using.",
+      "default": true,
+      "required": false
+    },
+    "real_input": {
+      "type": "boolean",
+      "title": "Allow real mouse and keyboard",
+      "description": "Off (recommended): Claude works only in the background and can never move your mouse, type on your keyboard or bring the app to the front. On: Claude may also use your real mouse and keyboard when the background methods fail, which interrupts what you are doing.",
+      "default": false,
+      "required": false
+    },
+    "handed_only": {
+      "type": "boolean",
+      "title": "Act only in apps I hand over",
+      "description": "On (recommended): Claude can read any window, but clicks, types and chooses only in apps you handed over: one you clicked when it asked (pick_window), one it started (launch_app), or a program marked allow in the app rules. Off: in any window it attaches to.",
+      "default": true,
+      "required": false
+    },
+    "app_rules": {
+      "type": "string",
+      "title": "App rules",
+      "description": "Optional. Per program: block (never touched), read (looked at, nothing done in it) or ask (every action needs your OK, even in Full Auto). E.g. bank.exe=block; excel.exe=read; *=ask. A rule it cannot read makes every app read-only until it is fixed.",
+      "default": "",
+      "required": false
+    },
+    "exclude_tools": {
+      "type": "string",
+      "title": "Tools to leave out",
+      "description": "Optional. Tool names Claude is not offered at all, separated by commas, e.g. run_code, web_evaluate.",
+      "default": "",
+      "required": false
+    },
+    "allow_js": {
+      "type": "boolean",
+      "title": "Allow running JavaScript in apps",
+      "description": "Off (recommended): for apps built on web technology (Electron, WebView2), Claude can read, click and fill their pages but not run its own code in them. On: it may, and every time a Windows prompt still asks you (unless approval is Full Auto).",
+      "default": false,
+      "required": false
+    },
+    "approval": {
+      "type": "string",
+      "title": "Approval for risky actions",
+      "description": "ask = a Windows prompt on your screen before Claude saves, deletes, posts, submits, approves, prints or runs something (recommended). auto = Full Auto, no prompts. deny = read-only, such actions are always refused.",
+      "default": "ask",
+      "required": false
+    }
+  },
+  "keywords": [
+    "windows",
+    "desktop",
+    "native apps",
+    "ui automation",
+    "rpa",
+    "accessibility",
+    "debugging",
+    "devtools",
+    "mcp",
+    "claude",
+    "otterbridge"
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "win32"
+    ]
+  }
+}
