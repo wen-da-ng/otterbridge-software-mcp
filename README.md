@@ -107,7 +107,9 @@ It acts with your rights in your apps, so it is powerful enough to need rules. T
   in its own prompt (UAC), to allow OtterBridge's admin helper. It then runs a worker that reads and
   drives only the apps that run as administrator that Claude works in, with the same approval prompts and rules;
   it writes no files (pictures are saved by the server), and a `run_code` program for such an app runs in it,
-  still in its sandbox. Decline, and Claude stops. Claude asks you every time before it *starts* an app as
+  still in its sandbox. It never types into Windows' own tools, shells or consoles running as administrator,
+  even if you hand one over, and in such an app saving a file always asks you (never into Windows, program or
+  startup folders). Decline, and Claude stops. Claude asks you every time before it *starts* an app as
   administrator, even in Full Auto, and never starts Windows' own programs (regedit, diskpart ...) that way. If
   you cannot approve admin prompts, it can offer to start the app without admin rights instead (it asks first;
   some apps then cannot save their settings).
@@ -141,7 +143,7 @@ live business app.
 
 | Setting | Default | What it does |
 |---|---|---|
-| App to launch, Launch arguments | none | What `launch_app` starts when given no path (it starts without asking). |
+| App to launch, Launch arguments | none | What `launch_app` starts when given no path (it starts without asking, unless it asks for admin rights: then you are asked every time). |
 | Act only in apps I hand over | on | Off: Claude may act in any window it attaches to. |
 | App rules | none | Per program: `block`, `read` or `ask` (every action needs your OK). E.g. `excel.exe=read; *=ask`. |
 | Tools to leave out | none | Tool names Claude is not offered at all. |
