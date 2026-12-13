@@ -19,7 +19,7 @@ without taking over your mouse or keyboard.**
 [What stays on this PC](#what-runs-and-what-stays-on-this-pc) ·
 [Settings](#settings)
 
-Version 0.3.1 · pre-release
+Version 0.3.2 · pre-release
 
 </div>
 
