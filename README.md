@@ -125,7 +125,8 @@ live business app.
 ## What runs and what stays on this PC
 
 - Nothing is sent anywhere by the server. It makes no network connection of its own (the `web_` tools talk only to
-  an app's DevTools port on 127.0.0.1).
+  an app's DevTools port on 127.0.0.1), except that `read_network` looks up the host names of an app's
+  connections (`resolve=False` skips that).
 - From the first call it receives the timing of your mouse-button and key presses (Raw Input) and Windows'
   foreground changes, only to tell a window you brought forward from one a program pulled forward. Nothing of it
   is stored, except while you record a task with `record_flow`, when your clicks and keys in that app become its
