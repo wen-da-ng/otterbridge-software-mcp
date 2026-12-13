@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "otterbridge-software-mcp",
   "displayName": "Software - OtterBridge",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Software - OtterBridge: Let your AI assistant read and operate the Windows desktop software you already have installed, in the background, without taking over your mouse or keyboard. No Python required.",
   "author": {
     "name": "wen-da-ng"
