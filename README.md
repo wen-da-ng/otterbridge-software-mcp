@@ -102,6 +102,7 @@ It acts with your rights in your apps, so it is powerful enough to need rules. T
   outside the chat, so Claude cannot answer it for itself. Decline, and Claude stops. `launch_app` asks before
   starting any program but the one you set up (showing the whole command line; Full Auto does not ask), and never
   starts a shell, script host or script.
+- **Apps that run as administrator.** Windows keeps a program without admin rights out of such an app's windows, and this server never runs as administrator. So for such an app (one you started, or one `launch_app` starts after your approval) Windows asks you once per session, in its own prompt (UAC), to allow OtterBridge's admin helper; it then runs a worker that reads and drives that one app's windows, with the same approval prompts and rules, and nothing else. Decline, and Claude stops.
 - **Your rules.** App rules (`block` / `read` / `ask` per program), tools to leave out, and an optional policy file
   are yours to set; no tool can change them.
 - **Real mouse and keyboard are off**; only you can switch them on. It never types a password.
@@ -124,7 +125,9 @@ live business app.
   notes the running servers share about which apps they drive. `%APPDATA%\OtterBridge\software-mcp\flows`: recorded
   flows, with the values you typed as defaults (never passwords).
 - Apps it starts keep running after the session. The admin helper, only after your UAC prompt, runs Windows'
-  `logman` (tracing) and `netsh` (a firewall rule) and removes what it made when the session ends.
+  `logman` (tracing) and `netsh` (a firewall rule), starts apps that ask for admin rights, and runs a worker
+  for an app that runs as administrator (that app's windows only); it removes what it made when the session
+  ends.
 
 ## Settings
 
