@@ -34,3 +34,9 @@ otterbridge-software-mcp is compiled together with the packages below, and with 
 - uiautomation@2.0.29 — Apache 2.0
 - uvicorn@0.56.0 — BSD-3-Clause
 - websocket-client@1.9.2 — Apache-2.0
+- winrt-runtime@4.2.1 — MIT
+- winrt-Windows.Foundation@4!10.0.28000.3231 — MIT
+- winrt-Windows.Foundation.Collections@4!10.0.28000.3231 — MIT
+- winrt-Windows.Graphics.Imaging@4!10.0.28000.3231 — MIT
+- winrt-Windows.Media.Ocr@4!10.0.28000.3231 — MIT
+- winrt-Windows.Storage.Streams@4!10.0.28000.3231 — MIT
