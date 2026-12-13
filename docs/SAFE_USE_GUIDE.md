@@ -21,7 +21,8 @@ only in an app you clicked when it asked (`pick_window`) or one it started for y
 
 **3. Make the rest of your apps read-only or off limits.** App rules, e.g.
 `banking.exe=block; outlook.exe=read; *=ask`: `ask` makes every action in those apps need your OK, even in Full
-Auto.
+Auto. A rule can also name a publisher, for all their programs: `publisher:Contoso Ltd=read` (it matches only
+programs with a valid signature of theirs).
 
 **4. Tell it the words your app uses for "commit".** In a policy file
 (`%LOCALAPPDATA%\OtterBridge\software-mcp\policy.json`), `risky_words` adds them to the approval list and

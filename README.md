@@ -19,7 +19,7 @@ without taking over your mouse or keyboard.**
 [What stays on this PC](#what-runs-and-what-stays-on-this-pc) ·
 [Settings](#settings)
 
-Version 0.3.3 · pre-release
+Version 0.3.7 · pre-release
 
 </div>
 
@@ -81,7 +81,7 @@ The plugin runs the same compiled server from this repo; settings come from envi
 | **Read** | `snapshot`, `find`, `read_elements`, `read_text` (also text an app draws itself, by Windows' text recognition), `read_form`, `read_table` (whole grids, as tables), `inspect`, `screenshot` (even of a covered window) |
 | **Act** | `click`, `set_value`, `fill_form`, `select_option`, `check`, `invoke_menu` (also right-click menus), `handle_dialog`, `send_keys` (shortcuts too), `scroll`, `hover`, `drag`, `choose_file` (Open / Save As), `wait_for`, `wait_for_file` |
 | **In one call** | `run_script` (known steps, with placeholders), `run_code` (a short program over many records, in a sandbox), `record_flow` + `run_flow` (you do a task once; Claude replays it with new values) |
-| **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
+| **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `read_ui_events` (what the app announced: windows, notifications, values, focus), `meeting_notes` and `meetings` (notes from Windows Live Captions, after your OK), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
 | **Apps built on web technology** | `web_read`, `web_click`, `web_fill`, `web_network`, `web_console` … for Electron / WebView2 apps started with DevTools |
 
 Every element can be named by a durable target (`#txtOrderNo`, `Button:"Search"`), so steps saved today still work
