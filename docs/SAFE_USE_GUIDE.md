@@ -33,7 +33,11 @@ Auto.
 
 **5. Use a test company or a test database first** for anything that writes, and keep approval on `ask` there.
 
-**6. Replay what works.** Once a task is right, record it (`record_flow`) or save its steps (`run_script`): replays
+**6. Apps that run as administrator** (driver tools, configurators) bring a Windows prompt (UAC) once per
+session, for OtterBridge's admin helper: say Yes only when you want Claude in such an app. Claude asks every
+time before it starts one as administrator, even in Full Auto.
+
+**7. Replay what works.** Once a task is right, record it (`record_flow`) or save its steps (`run_script`): replays
 are the same steps every time, and still ask before anything risky.
 
 ## When it says no

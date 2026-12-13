@@ -102,7 +102,15 @@ It acts with your rights in your apps, so it is powerful enough to need rules. T
   outside the chat, so Claude cannot answer it for itself. Decline, and Claude stops. `launch_app` asks before
   starting any program but the one you set up (showing the whole command line; Full Auto does not ask), and never
   starts a shell, script host or script.
-- **Apps that run as administrator.** Windows keeps a program without admin rights out of such an app's windows, and this server never runs as administrator. So for such an app (one you started, or one `launch_app` starts after your approval) Windows asks you once per session, in its own prompt (UAC), to allow OtterBridge's admin helper; it then runs a worker that reads and drives that one app's windows, with the same approval prompts and rules, and nothing else. Decline, and Claude stops.
+- **Apps that run as administrator.** Windows keeps a program without admin rights out of such an app's
+  windows, and this server never runs as administrator. So for such an app Windows asks you once per session,
+  in its own prompt (UAC), to allow OtterBridge's admin helper. It then runs a worker that reads and
+  drives only the apps that run as administrator that Claude works in, with the same approval prompts and rules;
+  it writes no files (pictures are saved by the server), and a `run_code` program for such an app runs in it,
+  still in its sandbox. Decline, and Claude stops. Claude asks you every time before it *starts* an app as
+  administrator, even in Full Auto, and never starts Windows' own programs (regedit, diskpart ...) that way. If
+  you cannot approve admin prompts, it can offer to start the app without admin rights instead (it asks first;
+  some apps then cannot save their settings).
 - **Your rules.** App rules (`block` / `read` / `ask` per program), tools to leave out, and an optional policy file
   are yours to set; no tool can change them.
 - **Real mouse and keyboard are off**; only you can switch them on. It never types a password.
