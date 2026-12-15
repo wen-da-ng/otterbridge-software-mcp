@@ -6,7 +6,10 @@ otterbridge-software-mcp is compiled together with the packages below, and with 
 - annotated-types@0.8.0 — MIT
 - anyio@4.16.0 — MIT
 - attrs@26.1.0 — MIT
+- bottle@0.13.5 — MIT
+- cffi@2.1.1 — MIT-0
 - click@8.5.1 — BSD-3-Clause
+- clr_loader@0.3.1 — see the package's own licence
 - comtypes@1.5.0 — MIT
 - h11@0.16.0 — MIT
 - httpcore2@2.18.1 — BSD-3-Clause
@@ -18,10 +21,14 @@ otterbridge-software-mcp is compiled together with the packages below, and with 
 - mcp-types@2.3.0 — MIT
 - opentelemetry-api@1.46.1 — Apache-2.0
 - pillow@13.0.0 — MIT-CMU
+- proxy_tools@0.1.0 — MIT
+- pycparser@3.12 — BSD-3-Clause
 - pydantic@2.14.4 — MIT
 - pydantic_core@2.50.5 — MIT
 - PyJWT@2.15.1 — MIT
 - python-multipart@0.0.34 — Apache-2.0
+- pythonnet@3.2.1 — MIT
+- pywebview@6.2.1 — BSD License
 - pywin32@312 — PSF
 - quickjs@1.19.4 — see the package's own licence
 - referencing@0.37.0 — MIT

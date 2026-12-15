@@ -19,7 +19,7 @@ without taking over your mouse or keyboard.**
 [What stays on this PC](#what-runs-and-what-stays-on-this-pc) ·
 [Settings](#settings)
 
-Version 0.3.7 · pre-release
+Version 0.4.0 · pre-release
 
 </div>
 
@@ -83,6 +83,12 @@ The plugin runs the same compiled server from this repo; settings come from envi
 | **In one call** | `run_script` (known steps, with placeholders), `run_code` (a short program over many records, in a sandbox), `record_flow` + `run_flow` (you do a task once; Claude replays it with new values) |
 | **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `read_ui_events` (what the app announced: windows, notifications, values, focus), `meeting_notes` and `meetings` (notes from Windows Live Captions, after your OK), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
 | **Apps built on web technology** | `web_read`, `web_click`, `web_fill`, `web_network`, `web_console` … for Electron / WebView2 apps started with DevTools |
+| **Show you** | `overlay`: highlights, notes with steps, arrows, labels, panels with text, tables or progress, a spotlight, drawn on top of the app to answer "where is it and what does it do" or walk you through something; it changes nothing in the app |
+| **This server itself** | `open_settings` (the settings window, for you to change), `token_usage` (what its results cost in tokens, and how to spend less) |
+
+While Claude works, you see where: a soft wave of light round the window it works in (a colour per app) and an
+aurora cursor that glides to what it clicks or types into. Your own mouse never moves, and nothing takes the focus.
+Prompts and overlays follow Windows' light or dark mode.
 
 Every element can be named by a durable target (`#txtOrderNo`, `Button:"Search"`), so steps saved today still work
 tomorrow, and every action says what changed (a dialog that opened and what it says, text that appeared).
@@ -98,7 +104,8 @@ It acts with your rights in your apps, so it is powerful enough to need rules. T
 - **Claude acts only in apps you hand over**: one you clicked when it asked (`pick_window`) or one it started for
   you. Any window can be read; nothing else is changed.
 - **Approval for risky actions.** Before a click or key that would save, delete, post, submit, approve, print or
-  run something, or OK on "Delete this record?", a Windows prompt on your screen asks you (default No). It is
+  run something, or OK on "Delete this record?", a prompt on your screen asks you (Don't allow / Allow; no
+  answer is Don't allow; only your own mouse can Allow). It is
   outside the chat, so Claude cannot answer it for itself. Decline, and Claude stops. `launch_app` asks before
   starting any program but the one you set up (showing the whole command line; Full Auto does not ask), and never
   starts a shell, script host or script.
@@ -132,7 +139,7 @@ live business app.
   is stored, except while you record a task with `record_flow`, when your clicks and keys in that app become its
   steps.
 - From the first app it attaches to, it listens for debug output and keeps only the lines of apps it drives.
-- `%LOCALAPPDATA%\OtterBridge\software-mcp`: an audit log of actions (never what was typed), that debug log, and
+- `%LOCALAPPDATA%\OtterBridge\software-mcp`: an audit log of actions (never what was typed), the size of each tool result for `token_usage` (never its content), that debug log, and
   notes the running servers share about which apps they drive. `%APPDATA%\OtterBridge\software-mcp\flows`: recorded
   flows, with the values you typed as defaults (never passwords).
 - Apps it starts keep running after the session. The admin helper, only after your UAC prompt, runs Windows'
@@ -141,6 +148,10 @@ live business app.
   ends.
 
 ## Settings
+
+In Claude Desktop they are the extension's settings. In Claude Code (or anywhere), ask Claude to open the settings:
+the settings window (`open_settings`) has them all, and you change them there yourself. Claude Desktop's own
+settings win over the window's.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -152,6 +163,7 @@ live business app.
 | Give focus back to me | on | Hand the foreground back when the app pulls a window to the front. |
 | Allow real mouse and keyboard | off | On: Claude may use your real mouse and keyboard when nothing else works. |
 | Allow running JavaScript in apps | off | For Electron / WebView2 apps' pages; every run still asks you. |
+| Show where Claude works | all | `all`: the wave round the window and the cursor; `border`: the wave only; `off`: nothing. |
 
 A policy file (`%LOCALAPPDATA%\OtterBridge\software-mcp\policy.json`) adds named apps to start, extra words that need
 approval, and elements never to click.
