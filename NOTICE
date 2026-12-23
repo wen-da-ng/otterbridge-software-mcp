@@ -1,0 +1,49 @@
+THIRD-PARTY NOTICES
+
+otterbridge-software-mcp is compiled together with the packages below, and with the Python runtime
+(Python Software Foundation License). Each remains under its own licence.
+
+- annotated-types@0.8.0 — MIT
+- anyio@4.16.0 — MIT
+- attrs@26.1.0 — MIT
+- bottle@0.13.5 — MIT
+- cffi@2.1.1 — MIT-0
+- click@8.5.1 — BSD-3-Clause
+- clr_loader@0.3.1 — see the package's own licence
+- comtypes@1.5.0 — MIT
+- h11@0.16.0 — MIT
+- httpcore2@2.18.1 — BSD-3-Clause
+- httpx2@2.18.1 — BSD-3-Clause
+- idna@3.21 — BSD-3-Clause
+- jsonschema@4.26.0 — MIT
+- jsonschema-specifications@2025.9.1 — MIT
+- mcp@2.3.0 — MIT
+- mcp-types@2.3.0 — MIT
+- opentelemetry-api@1.46.1 — Apache-2.0
+- pillow@13.0.0 — MIT-CMU
+- proxy_tools@0.1.0 — MIT
+- pycparser@3.12 — BSD-3-Clause
+- pydantic@2.14.4 — MIT
+- pydantic_core@2.50.5 — MIT
+- PyJWT@2.15.1 — MIT
+- python-multipart@0.0.34 — Apache-2.0
+- pythonnet@3.2.1 — MIT
+- pywebview@6.2.1 — BSD License
+- pywin32@312 — PSF
+- quickjs@1.19.4 — see the package's own licence
+- referencing@0.37.0 — MIT
+- rpds-py@2026.9.1 — MIT
+- sse-starlette@3.7.1 — BSD-3-Clause
+- starlette@1.10.0 — BSD-3-Clause
+- truststore@0.10.5 — MIT
+- typing-inspection@0.4.5 — MIT
+- typing_extensions@4.16.0 — PSF-2.0
+- uiautomation@2.0.29 — Apache 2.0
+- uvicorn@0.56.0 — BSD-3-Clause
+- websocket-client@1.9.2 — Apache-2.0
+- winrt-runtime@4.2.1 — MIT
+- winrt-Windows.Foundation@4!10.0.28000.3231 — MIT
+- winrt-Windows.Foundation.Collections@4!10.0.28000.3231 — MIT
+- winrt-Windows.Graphics.Imaging@4!10.0.28000.3231 — MIT
+- winrt-Windows.Media.Ocr@4!10.0.28000.3231 — MIT
+- winrt-Windows.Storage.Streams@4!10.0.28000.3231 — MIT
