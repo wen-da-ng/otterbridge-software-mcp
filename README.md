@@ -19,7 +19,7 @@ without taking over your mouse or keyboard.**
 [What stays on this PC](#what-runs-and-what-stays-on-this-pc) ·
 [Settings](#settings)
 
-Version 0.4.12 · pre-release
+Version 0.4.21 · pre-release
 
 </div>
 
@@ -78,10 +78,10 @@ The plugin runs the same compiled server from this repo; settings come from envi
 | | |
 |---|---|
 | **Choose a window** | `list_windows`, `get_user_window` (the window you are looking at, read only), `pick_window` (you click the window), `launch_app`, `app_windows`, `attach_window`, `attach_process` (a process, also one with no window) |
-| **Read** | `snapshot`, `find`, `read_elements`, `read_text` (also text an app draws itself, by Windows' text recognition), `read_form`, `read_table` (whole grids, as tables), `inspect`, `screenshot` (even of a covered window) |
+| **Read** | `snapshot`, `find`, `read_elements`, `read_text` (also text an app draws itself, by Windows' text recognition), `read_form`, `read_table` (whole grids, as tables), `inspect`, `screenshot` (even of a covered window), `save_screenshot` |
 | **Act** | `click`, `set_value`, `fill_form`, `select_option`, `check`, `invoke_menu` (also right-click menus), `handle_dialog`, `send_keys` (shortcuts too), `scroll`, `hover`, `drag`, `choose_file` (Open / Save As), `wait_for`, `wait_for_file` |
 | **In one call** | `run_script` (known steps, with placeholders), `run_code` (a short program over many records, in a sandbox), `record_flow` + `run_flow` (you do a task once; Claude replays it with new values) |
-| **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `read_ui_events` (what the app announced: windows, notifications, values, focus), `meeting_notes` and `meetings` (notes from Windows Live Captions, after your OK), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
+| **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `read_ui_events` (what the app announced: windows, notifications, values, focus), `meeting_notes` and `meetings` (notes from Windows Live Captions, after your OK), `listen` (the app's sound, recorded for Claude to analyse while a red banner shows), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
 | **Apps built on web technology** | `web_read`, `web_click`, `web_fill`, `web_network`, `web_console` … for Electron / WebView2 apps started with DevTools |
 | **Show you** | `overlay`: highlights, notes with steps, arrows, labels, panels with text, tables or progress, a spotlight, pictures, a zoom on small text, drawn on top of the app to answer "where is it and what does it do" or walk you through something; it changes nothing in the app |
 | **You show Claude** | `read_marks`, `ask_user_to_mark`: what you marked on the window for Claude (an element, an area, a circle, each with your note, or a no-go zone it may not act in) |
@@ -131,7 +131,7 @@ It acts with your rights in your apps, so it is powerful enough to need rules. T
 - **Secrets stay hidden.** Password and token values in a web app's requests, addresses and console are hidden from
   what Claude reads, the audit log keeps only which tool, element and site (never typed text, file paths or launch
   arguments), and only a press and release of your own mouse on Allow counts, even while an admin window is in front.
-- **Stricter safety, when you want it.** Thirteen switches in the settings (listed under [Settings](#settings)) each
+- **Stricter safety, when you want it.** Sixteen switches in the settings (listed under [Settings](#settings)) each
   turn on one tighter rule: read-only with no clicks at all, less strict settings from files confirmed on screen,
   hand-over of the app itself only, keys checked one by one, Claude kept out of password fields, network paths asked
   about even in Full Auto, and more. All off by default, so Full Auto runs without interruptions.
@@ -179,17 +179,20 @@ settings win over the window's.
 | Show where Claude works | all | `all`: the wave round the window and the cursor; `border`: the wave only; `off`: nothing. |
 | Read-only means no clicks at all | off | On: Read-only refuses every click, key and choice, and sizing a window or capping its CPU. Off: it refuses only what would ask you. |
 | Confirm less strict settings from files | off | On: a setting from the settings file or the policy file that loosens safety (Full Auto, any app, an app rule allow ...) waits for your yes on screen, once per session. Other programs can write those files. |
-| Hand over only the app itself | off | On: handing over an app covers its own programs only, not others it starts; pick_window counts only a window your own click brought forward, and never the app Claude runs in. |
-| Check keys one by one | off | On: a key that moves the focus or presses something (Tab, Enter, Space, an Alt shortcut) must come last in its call; no Tab or line break inside typed text; no typing into an open menu or with no field focused. |
+| Hand over only the app itself | off | On: handing over an app covers its own programs only, not others it starts, and recording covers only them; pick_window counts only a window your own click (on it or the taskbar) or Alt+Tab brought forward, and never the app Claude runs in; a copy of an app that was already running is not handed over by launch_app. |
+| Check keys one by one | off | On: a key that moves the focus or presses something (Tab, Enter, Space, an Alt shortcut) must come last in its call; no Tab or line break inside typed text; no typing into an open menu, on a button or with no field focused. |
 | Keep Claude out of password fields | off | On: Claude never types into a password field, and never reads or searches one. |
-| Change values only on purpose | off | On: the mouse wheel is never turned over a list, spinner or slider, and set_value never targets a button, tab or slider. |
-| Open and Save As dialogs: choose_file only | off | On: while Windows' Open or Save As dialog is open, Claude fills it only with choose_file (which asks before an app is given a file or one is replaced); Cancel still works. |
-| Ask before network paths, even in Full Auto | off | On: a path on another computer asks every time, and pictures and bundles are never saved there. |
-| Ask before reading another app's clipboard | off | On: the clipboard is read without asking only when an app you handed over put it there. |
-| Look for log files only in the app's own folders | off | On: read_app_output looks only in the app's install folder and data folders named exactly like it. |
-| Stricter app starting | off | On: developer tools and shells it knows by name are not started unless you set them up; your own app with other arguments asks; an app with the rule ask or read asks before it starts, even in Full Auto. |
-| Stricter web pages | off | On: web_navigate refuses script addresses and asks before another site or a file; web_evaluate refuses code too long to show whole in its prompt. |
+| Change values only on purpose | off | On: the mouse wheel is never turned over a combo box, spinner or slider, and set_value never targets a button, tab or slider. |
+| Open and Save As dialogs: choose_file only | off | On: while Windows' Open or Save As dialog is open, Claude fills it only with choose_file (which asks before an app is given a file or one is replaced, but not in Full Auto); Cancel still works. An app's own file dialog asks before choose_file fills it. |
+| Ask before network paths, even in Full Auto | off | On: a path on another computer asks every time, and pictures and bundles are never saved there. The server's own folder, settings and policy file must be on this PC, flows move there from a roaming profile on a server, and its own files are never opened through a link. |
+| Ask before reading another app's clipboard | off | On: the clipboard is read or pasted without asking only when an app you handed over put it there. Anything else on it asks, even in Full Auto. |
+| Look for log files only in the app's own folders | off | On: read_app_output looks only in the app's install folder and data folders named exactly like it. Another file that is not a log (it may be the app's settings) asks you first, even in Full Auto. |
+| Stricter app starting | off | On: developer tools and shells it knows by name are not started unless you set them up; your own app with other arguments asks (not in Full Auto); an app with the rule ask or read asks before it starts, even in Full Auto. |
+| Stricter web pages | off | On: web_navigate refuses script addresses and asks before another site, a file or an address that says it deletes or posts (not in Full Auto); web_fill fills only text fields, lists and editable text; web_evaluate refuses code too long to show whole in its prompt. |
 | Tell other Claude sessions less | off | On: other Claude sessions in the same window are not told the addresses, file paths or window titles of what this one did. |
+| Ask before listening to an app, even in Full Auto | off | On: listen asks every time before it records an app's sound, even an app you handed over and in Full Auto. |
+| Listen for debug output only when asked | off | On: the debug-output listener starts the first time Claude asks for debug output, not when it first attaches to an app, so other debug viewers on this PC (such as DebugView) are left alone until then; lines from before that are not heard. |
+| Ask before replacing or deleting a saved flow | off | On: replacing or deleting a saved flow asks first (not in Full Auto), and a recording never takes the name of a saved flow. |
 
 A policy file (`%LOCALAPPDATA%\OtterBridge\software-mcp\policy.json`) adds named apps to start, extra words that need
 approval, and elements never to click.

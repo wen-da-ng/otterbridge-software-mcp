@@ -47,3 +47,8 @@ otterbridge-software-mcp is compiled together with the packages below, and with 
 - winrt-Windows.Graphics.Imaging@4!10.0.28000.3231 — MIT
 - winrt-Windows.Media.Ocr@4!10.0.28000.3231 — MIT
 - winrt-Windows.Storage.Streams@4!10.0.28000.3231 — MIT
+
+Fonts (core/art/fonts):
+- Inter 4.1 (Inter-Regular, Inter-Medium, Inter-SemiBold, Inter-Bold, InterDisplay-SemiBold), Copyright (c) 2016 The
+  Inter Project Authors (https://github.com/rsms/inter) — SIL Open Font License 1.1; the licence's full text is in
+  core/art/fonts/OFL.txt.
