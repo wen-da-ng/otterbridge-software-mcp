@@ -19,7 +19,7 @@ without taking over your mouse or keyboard.**
 [What stays on this PC](#what-runs-and-what-stays-on-this-pc) ·
 [Settings](#settings)
 
-Version 0.4.21 · pre-release
+Version 0.4.24 · pre-release
 
 </div>
 
@@ -81,7 +81,7 @@ The plugin runs the same compiled server from this repo; settings come from envi
 | **Read** | `snapshot`, `find`, `read_elements`, `read_text` (also text an app draws itself, by Windows' text recognition), `read_form`, `read_table` (whole grids, as tables), `inspect`, `screenshot` (even of a covered window), `save_screenshot` |
 | **Act** | `click`, `set_value`, `fill_form`, `select_option`, `check`, `invoke_menu` (also right-click menus), `handle_dialog`, `send_keys` (shortcuts too), `scroll`, `hover`, `drag`, `choose_file` (Open / Save As), `wait_for`, `wait_for_file` |
 | **In one call** | `run_script` (known steps, with placeholders), `run_code` (a short program over many records, in a sandbox), `record_flow` + `run_flow` (you do a task once; Claude replays it with new values) |
-| **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `read_ui_events` (what the app announced: windows, notifications, values, focus), `meeting_notes` and `meetings` (notes from Windows Live Captions, after your OK), `listen` (the app's sound, recorded for Claude to analyse while a red banner shows), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
+| **Find out why** | `app_info`, `app_health`, `read_network`, `read_app_output` (debug output, crash records, log files), `read_ui_events` (what the app announced: windows, notifications, values, focus), `meeting_notes` and `meetings` (notes from Windows Live Captions, after your OK), `listen` (the app's sound, with the helpers it started: never another program or the microphone; asks you first, and a banner with a red microphone shows while it records), `perf_record`, `perf_audit`, `a11y_audit`, `debug_bundle`, `throttle`; with admin rights (a prompt you approve) `record_activity` |
 | **Apps built on web technology** | `web_read`, `web_click`, `web_fill`, `web_network`, `web_console` … for Electron / WebView2 apps started with DevTools |
 | **Show you** | `overlay`: highlights, notes with steps, arrows, labels, panels with text, tables or progress, a spotlight, pictures, a zoom on small text, drawn on top of the app to answer "where is it and what does it do" or walk you through something; it changes nothing in the app |
 | **You show Claude** | `read_marks`, `ask_user_to_mark`: what you marked on the window for Claude (an element, an area, a circle, each with your note, or a no-go zone it may not act in) |
@@ -150,9 +150,17 @@ live business app.
   foreground changes, only to tell a window you brought forward from one a program pulled forward. Nothing of it
   is stored, except while you record a task with `record_flow`, when your clicks and keys in that app become its
   steps.
-- From the first app it attaches to, it listens for debug output and keeps only the lines of apps it drives.
+- From the first app it attaches to, it listens for debug output and keeps only the lines of apps it drives
+  (setting *Listen for debug output only when asked*: from the first time Claude reads it).
 - `%LOCALAPPDATA%\OtterBridge\software-mcp`: an audit log of actions (never what was typed), the size of each tool result for `token_usage` (never its content), that debug log, and
-  notes the running servers share about which apps they drive. `%APPDATA%\OtterBridge\software-mcp\flows`: recorded
+  notes the running servers share about which apps they drive; in `recordings`, what `listen` recorded (WAV files
+  with their waveform pictures, the newest 20, each up to about 58 MB; in a call app they hold what the other
+  people say too). `listen` records only while a banner with a red microphone shows, an app you did not hand
+  over asks you every time, even in Full Auto, and Windows records an app with the programs it started: only an
+  app whose started programs are its own helpers can be listened to, never the microphone.
+- To draw its labels, overlay cards and the marking layer as glass, it takes a picture of the attached app's own
+  window (as `screenshot` does) while they show, kept in memory only; nothing else on screen is read. A click on
+  an overlay's card stops there, so a card can never pose as a button of the app below it. `%APPDATA%\OtterBridge\software-mcp\flows`: recorded
   flows, with the values you typed as defaults (never passwords).
 - Apps it starts keep running after the session. The admin helper, only after your UAC prompt, runs Windows'
   `logman` (tracing) and `netsh` (a firewall rule), starts apps that ask for admin rights, and runs a worker
@@ -179,19 +187,19 @@ settings win over the window's.
 | Show where Claude works | all | `all`: the wave round the window and the cursor; `border`: the wave only; `off`: nothing. |
 | Read-only means no clicks at all | off | On: Read-only refuses every click, key and choice, and sizing a window or capping its CPU. Off: it refuses only what would ask you. |
 | Confirm less strict settings from files | off | On: a setting from the settings file or the policy file that loosens safety (Full Auto, any app, an app rule allow ...) waits for your yes on screen, once per session. Other programs can write those files. |
-| Hand over only the app itself | off | On: handing over an app covers its own programs only, not others it starts, and recording covers only them; pick_window counts only a window your own click (on it or the taskbar) or Alt+Tab brought forward, and never the app Claude runs in; a copy of an app that was already running is not handed over by launch_app. |
+| Hand over only the app itself | off | On: handing over an app covers its own programs only, not others it starts, and recording covers only them; pick_window counts only a window your own click (on it, the taskbar, Start or search) or Alt+Tab, Win+Tab or Win+number brought forward, and never the app Claude runs in; a copy of an app that was already running is not handed over by launch_app. |
 | Check keys one by one | off | On: a key that moves the focus or presses something (Tab, Enter, Space, an Alt shortcut) must come last in its call; no Tab or line break inside typed text; no typing into an open menu, on a button or with no field focused. |
 | Keep Claude out of password fields | off | On: Claude never types into a password field, and never reads or searches one. |
 | Change values only on purpose | off | On: the mouse wheel is never turned over a combo box, spinner or slider, and set_value never targets a button, tab or slider. |
-| Open and Save As dialogs: choose_file only | off | On: while Windows' Open or Save As dialog is open, Claude fills it only with choose_file (which asks before an app is given a file or one is replaced, but not in Full Auto); Cancel still works. An app's own file dialog asks before choose_file fills it. |
-| Ask before network paths, even in Full Auto | off | On: a path on another computer asks every time, and pictures and bundles are never saved there. The server's own folder, settings and policy file must be on this PC, flows move there from a roaming profile on a server, and its own files are never opened through a link. |
+| Open and Save As dialogs: choose_file only | off | On: while Windows' Open or Save As dialog is open, Claude fills it only with choose_file (which asks before an app is given a file or one is replaced, but not in Full Auto); Cancel still works. An app's own file dialog asks before choose_file fills it (not in Full Auto). |
+| Ask before network paths, even in Full Auto | off | On: a path on another computer asks every time, and pictures and bundles are never saved there. The server's own folder, settings and policy file must be on this PC, flows move there from a roaming profile on a server, and the files it saves (notes, flows, recordings) are never written through a link. |
 | Ask before reading another app's clipboard | off | On: the clipboard is read or pasted without asking only when an app you handed over put it there. Anything else on it asks, even in Full Auto. |
 | Look for log files only in the app's own folders | off | On: read_app_output looks only in the app's install folder and data folders named exactly like it. Another file that is not a log (it may be the app's settings) asks you first, even in Full Auto. |
 | Stricter app starting | off | On: developer tools and shells it knows by name are not started unless you set them up; your own app with other arguments asks (not in Full Auto); an app with the rule ask or read asks before it starts, even in Full Auto. |
 | Stricter web pages | off | On: web_navigate refuses script addresses and asks before another site, a file or an address that says it deletes or posts (not in Full Auto); web_fill fills only text fields, lists and editable text; web_evaluate refuses code too long to show whole in its prompt. |
 | Tell other Claude sessions less | off | On: other Claude sessions in the same window are not told the addresses, file paths or window titles of what this one did. |
-| Ask before listening to an app, even in Full Auto | off | On: listen asks every time before it records an app's sound, even an app you handed over and in Full Auto. |
-| Listen for debug output only when asked | off | On: the debug-output listener starts the first time Claude asks for debug output, not when it first attaches to an app, so other debug viewers on this PC (such as DebugView) are left alone until then; lines from before that are not heard. |
+| Ask before listening to an app, even in Full Auto | off | On: listen asks every time before it records an app's sound, also for an app you handed over, even in Full Auto. (An app you did not hand over always asks.) |
+| Listen for debug output only when asked | off | On: the debug-output listener starts the first time Claude reads debug output (read_app_output or debug_bundle), not when it first attaches to an app, so other debug viewers on this PC (such as DebugView) are left alone until then; lines from before that are not heard. |
 | Ask before replacing or deleting a saved flow | off | On: replacing or deleting a saved flow asks first (not in Full Auto), and a recording never takes the name of a saved flow. |
 
 A policy file (`%LOCALAPPDATA%\OtterBridge\software-mcp\policy.json`) adds named apps to start, extra words that need

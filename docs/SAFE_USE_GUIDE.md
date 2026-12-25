@@ -52,4 +52,7 @@ and [open an issue](https://github.com/wen-da-ng/otterbridge-software-mcp/issues
 
 - Type passwords (log in yourself; recorded flows never keep a password).
 - Move your mouse or type on your keyboard (unless you switch real input on).
+- Listen in secret. `listen` records an app's sound only while a banner with a red microphone shows (an app you
+  did not hand over asks you every time), never the microphone, and never an app that started other programs
+  (Windows would record those too). In a call app a recording holds what the other people say too.
 - Send anything off this PC.
